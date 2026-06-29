@@ -1,0 +1,17 @@
+[Unit]
+Description=Siber Farkindalik Bulteni — Gunluk zamanlayici (09:00)
+
+[Timer]
+# Her gun 09:00'da calistir. DIKKAT: Bu, SUNUCUNUN saat dilimine goredir.
+# Sunucu UTC ise 09:00 UTC = 12:00 Istanbul olur. Turkiye saatiyle 09:00 icin
+# sunucuyu Istanbul'a ayarlayin:  sudo timedatectl set-timezone Europe/Istanbul
+OnCalendar=*-*-* 09:00:00
+
+# Sunucu kapaliyken atlanan calistirmayi, acilinca otomatik telafi et
+Persistent=true
+
+# Cakismalari onlemek icin kucuk bir tetik toleransi
+AccuracySec=60
+
+[Install]
+WantedBy=timers.target

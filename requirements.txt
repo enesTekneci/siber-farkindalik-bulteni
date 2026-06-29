@@ -1,0 +1,11 @@
+# RSS feed okuma
+feedparser>=6.0.11
+
+# Gemini API (Google'in yeni birlesik SDK'si)
+google-genai>=1.0.0
+
+# .env dosyasindan ortam degiskenlerini yukleme
+python-dotenv>=1.0.1
+
+# Gorsel indirme ve HTTP istekleri
+requests>=2.31.0

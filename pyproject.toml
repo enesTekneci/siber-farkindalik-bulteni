@@ -1,0 +1,8 @@
+# Bu dosya yalnızca araç (pytest) yapılandırması içindir; proje pip ile
+# kurulan bir paket değil, doğrudan çalıştırılan bir uygulamadır.
+
+[tool.pytest.ini_options]
+# Proje kökünü import yoluna ekle ki testler "src" paketini bulabilsin
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"

@@ -1,0 +1,86 @@
+[Unit]
+# systemctl status komutunda gorulecek aciklama
+Description=Siber Farkindalik Bulteni — Gunluk e-posta gonderimi
+
+# Internet baglantisi hazir olana kadar bekle (RSS, Gemini API ve SMTP icin)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# oneshot = bir kez calisir ve cikar (daemon degil, gunluk gorev)
+Type=oneshot
+
+# Calisma dizini proje koku (state/ ve .env burada)
+WorkingDirectory=/opt/siber-bulten
+
+# Python'u venv icinden cagir. main.py modulerdir; calistirma dizini
+# sys.path'e eklendiginden "src" paketi sorunsuz import edilir.
+ExecStart=/opt/siber-bulten/venv/bin/python3 /opt/siber-bulten/main.py
+
+# Yetkisiz sistem kullanicisi (root degil) — guvenlik icin sart
+User=siberbulten
+Group=siberbulten
+
+# Yeni olusturulan dosyalarin izni 640 olur (others okuyamaz)
+UMask=0137
+
+# ── Yeniden deneme politikasi ────────────────────────
+# Hata cikarsa 5 dk bekle, tekrar dene (saatte en fazla 3 deneme)
+Restart=on-failure
+RestartSec=300
+StartLimitBurst=3
+StartLimitIntervalSec=3600
+
+# ── Kaynak limitleri ─────────────────────────────────
+# Maks RAM (RSS parse + Gemini + gorsel indirme icin yeterli)
+MemoryMax=512M
+# Swap kullanma — surec hizli kalsin
+MemorySwapMax=0
+# Tek cekirdek %80'i (sunucuyu zorlamasin)
+CPUQuota=80%
+# Process/thread sayisi limiti
+TasksMax=32
+# 10 dakikada bitmezse durdur (normalde ~1 dk surer)
+TimeoutStartSec=600
+
+# ── Dosya sistemi izolasyonu ─────────────────────────
+# Tum dosya sistemini sadece okunabilir yap
+ProtectSystem=strict
+# /home klasorlerini gizle
+ProtectHome=true
+# Sadece state/ klasorune yazabilir (gonderilen haber kaydi seen.json)
+ReadWritePaths=/opt/siber-bulten/state
+# Her calistirmada ayri /tmp ortami
+PrivateTmp=true
+# /dev/* cihaz dosyalarina erisimi engelle
+PrivateDevices=true
+
+# ── Kernel korumalari ────────────────────────────────
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+LockPersonality=true
+
+# ── Ayricalik kisitlamalari ──────────────────────────
+NoNewPrivileges=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+
+# ── Ag kisitlamalari ─────────────────────────────────
+# Sadece IPv4, IPv6 ve Unix soketleri (tehlikeli soket tiplerini engelle)
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+# ── Process gorunurlugu ──────────────────────────────
+ProtectProc=invisible
+ProcSubset=pid
+
+# ── Ortam ────────────────────────────────────────────
+# Gizli bilgiler .env'den okunur (kod icinde dotenv ile). Sadece PATH lazim.
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+
+[Install]
+WantedBy=multi-user.target
